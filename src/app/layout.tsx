@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Чайный адвент",
-  description: "16 редких китайских чаёв: замки, оценочные листы и легенды.",
+  description: "16 чаёв из частной коллекции: загадка, знакомство, оценка и полное досье.",
 };
 
 export const viewport: Viewport = {

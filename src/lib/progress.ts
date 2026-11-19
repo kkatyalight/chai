@@ -4,9 +4,13 @@ import { useSyncExternalStore } from "react";
 import { content } from "./types";
 
 export type TeaProgress = {
+  /** Загадка решена. */
   solved?: boolean;
+  /** Прочитана карточка «кратко о чае» — переходим к оценке. */
+  tasted?: boolean;
   rating?: number;
   picks?: string[];
+  /** Оценка отправлена — открыто полное досье. */
   done?: boolean;
   hit?: number;
 };
@@ -68,9 +72,15 @@ export function resetProgress() {
   write({});
 }
 
-/** 0 = lock, 1 = rating, 2 = info */
-export function stageOf(p: TeaProgress | undefined): 0 | 1 | 2 {
+/** Сколько этапов пройдено: 0 — загадка, 1 — о чае, 2 — оценка, 3 — досье. */
+export type Stage = 0 | 1 | 2 | 3;
+
+export function stageOf(p: TeaProgress | undefined): Stage {
   if (!p?.solved) return 0;
-  if (!p.done) return 1;
-  return 2;
+  if (!p.tasted) return 1;
+  if (!p.done) return 2;
+  return 3;
 }
+
+/** Самый дальний доступный этап. */
+export const STAGES = 4;

@@ -17,7 +17,7 @@ export type LockConfig = {
     | "pattern";
   title: string;
   prompt: string;
-  // dials / letters
+  // dials / letters / morse ("ru" | "en")
   count?: number;
   alphabet?: string;
   // sequence
@@ -40,6 +40,17 @@ export type LockConfig = {
   answer?: string | string[] | number[];
 };
 
+/** Как заваривать: короткая карточка для этапа «О чае». */
+export type Brewing = {
+  vessel: string;
+  temp: string;
+  ratio: string;
+  rinses?: string;
+  time: string;
+  pours: string;
+  alternative?: string;
+};
+
 export type Tea = {
   id: string;
   number: number;
@@ -51,19 +62,41 @@ export type Tea = {
   vibe: string[];
   tags: string[];
   design: { shape: string; motif: string; palette: [string, string, string, string]; image: string };
-  pouchHint: string;
+  /** Что изображает генеративная графика пакетика. */
+  artHint: string;
+  /** Подсказка автору: что физически лежит в пакетике. Не показывается игроку. */
   authorNote: string;
   lock: LockConfig;
+  brewing: Brewing;
   description: string;
   legend: string;
-  image: string;
+  /** Фотография чая для досье (если оставить пустой — рисуется графика). */
+  photo?: string;
+  image?: string;
   shopUrl: string;
+  /** Персональная дата открытия; перекрывает schedule.dates по порядку. */
+  openDate?: string;
+  /** Черновик: помечаем, что данные ещё надо уточнить. */
+  draft?: boolean;
+  draftNote?: string;
+};
+
+export type Schedule = {
+  timezone: string;
+  utcOffsetHours: number;
+  dateFormat: string;
+  /** Режим отладки: true — таймер не работает, все пакетики открыты. */
+  debugDisableTimer: boolean;
+  /** Даты открытия по порядку пакетиков, формат "01.12.2026". */
+  dates: string[];
 };
 
 export type Content = {
   meta: { title: string; subtitle: string; tagLimit: number; storageKey: string };
+  schedule: Schedule;
   ui: Record<string, string> & {
     stageNames: string[];
+    stageTitles: string[];
     stageSubtitles: string[];
     resultTiers: { min: number; text: string }[];
   };

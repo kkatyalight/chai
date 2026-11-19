@@ -2,34 +2,27 @@
 
 import { content, type Tea } from "@/lib/types";
 import type { TeaProgress } from "@/lib/progress";
+import CellArt from "./CellArt";
 
 const { ui, tags } = content;
 const label = (id: string) => tags.find((t) => t.id === id)?.label ?? id;
 
 function TeaPicture({ tea }: { tea: Tea }) {
-  const [a, b, c, k] = tea.design.palette;
-  if (tea.image) {
+  const [a, b] = tea.design.palette;
+  const src = tea.photo || tea.image;
+  if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={tea.image} alt={tea.name} className="w-full h-full object-cover" />;
+    return <img src={src} alt={tea.name} className="w-full h-full object-cover" />;
   }
   return (
-    <svg viewBox="0 0 320 180" className="w-full h-full" role="img" aria-label={tea.name} preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id={`pic-${tea.id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
-        </linearGradient>
-      </defs>
-      <rect width="320" height="180" fill={`url(#pic-${tea.id})`} />
-      <circle cx="260" cy="40" r="60" fill={c} opacity=".12" />
-      <circle cx="40" cy="150" r="80" fill={k} opacity=".2" />
-      <text x="160" y="100" textAnchor="middle" fontSize="70" fill={c} opacity=".2" fontFamily="'Noto Serif SC', serif">{tea.hanzi}</text>
-      <path d="M95 112 h130 q-4 46 -65 46 q-61 0 -65 -46z" fill="#f4ede0" stroke={k} strokeOpacity=".4" />
-      <ellipse cx="160" cy="112" rx="65" ry="9" fill={c} opacity=".85" />
-      <ellipse cx="160" cy="112" rx="65" ry="9" fill="none" stroke="#fff" strokeOpacity=".7" />
-      <path d="M140 92 c-8 -14 8 -20 0 -34 M162 94 c-8 -14 8 -20 0 -34 M184 92 c-8 -14 8 -20 0 -34" stroke="#fff" strokeOpacity=".5" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <text x="160" y="172" textAnchor="middle" fontSize="9" fill="#fff" opacity=".5" letterSpacing="3">ИЗОБРАЖЕНИЕ ЧАЯ</text>
-    </svg>
+    <div className="picture-stage" style={{ background: `linear-gradient(140deg, ${a}, ${b})` }}>
+      <div className="picture-art">
+        <CellArt tea={tea} state="done" />
+      </div>
+      <div className="picture-hanzi font-hanzi" aria-hidden>
+        {tea.hanzi}
+      </div>
+    </div>
   );
 }
 
@@ -52,7 +45,9 @@ function HitRing({ pct }: { pct: number }) {
         transform="rotate(-90 50 50)"
         style={{ transition: "stroke-dashoffset 1.2s ease .3s" }}
       />
-      <text x="50" y="58" textAnchor="middle" fontSize="24" fontWeight="700" fill="currentColor" className="font-display">{pct}%</text>
+      <text x="50" y="58" textAnchor="middle" fontSize="24" fontWeight="700" fill="currentColor" className="font-display">
+        {pct}%
+      </text>
     </svg>
   );
 }
@@ -103,7 +98,9 @@ export default function InfoSheet({ tea, progress }: { tea: Tea; progress?: TeaP
             <div className="text-[11px] uppercase tracking-[0.25em] opacity-60 mb-1.5">{ui.yourTagsLabel}</div>
             <div className="flex flex-wrap gap-1.5">
               {picks.map((t) => (
-                <span key={t} className={`tag-chip ${tea.tags.includes(t) ? "tag-hit" : "tag-miss"}`}>{label(t)}</span>
+                <span key={t} className={`tag-chip ${tea.tags.includes(t) ? "tag-hit" : "tag-miss"}`}>
+                  {label(t)}
+                </span>
               ))}
             </div>
           </div>
@@ -132,9 +129,19 @@ export default function InfoSheet({ tea, progress }: { tea: Tea; progress?: TeaP
         <p className="leading-relaxed text-[15px] italic">{tea.legend}</p>
       </section>
 
-      <a href={tea.shopUrl} target="_blank" rel="noopener noreferrer" className="btn-seal self-center">
-        {ui.shopLabel} →
-      </a>
+      {tea.shopUrl ? (
+        <a href={tea.shopUrl} target="_blank" rel="noopener noreferrer" className="btn-seal self-center">
+          {ui.shopLabel} →
+        </a>
+      ) : (
+        <p className="text-[13px] opacity-45 self-center italic">{ui.shopMissing}</p>
+      )}
+
+      {tea.draftNote && (
+        <p className="draft-note" title={ui.draftLabel}>
+          <span className="draft-badge">{ui.draftLabel}</span> {tea.draftNote}
+        </p>
+      )}
     </div>
   );
 }

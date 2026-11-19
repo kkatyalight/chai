@@ -142,13 +142,26 @@ function Sequence({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Morse ───────────────────────── */
 
-const MORSE: Record<string, string> = {
+const MORSE_LAT: Record<string, string> = {
   ".-": "A", "-...": "B", "-.-.": "C", "-..": "D", ".": "E", "..-.": "F", "--.": "G", "....": "H", "..": "I",
   ".---": "J", "-.-": "K", ".-..": "L", "--": "M", "-.": "N", "---": "O", ".--.": "P", "--.-": "Q", ".-.": "R",
   "...": "S", "-": "T", "..-": "U", "...-": "V", ".--": "W", "-..-": "X", "-.--": "Y", "--..": "Z",
 };
 
+const MORSE_RU: Record<string, string> = {
+  ".-": "А", "-...": "Б", ".--": "В", "--.": "Г", "-..": "Д", ".": "Е", "...-": "Ж", "--..": "З", "..": "И",
+  ".---": "Й", "-.-": "К", ".-..": "Л", "--": "М", "-.": "Н", "---": "О", ".--.": "П", ".-.": "Р", "...": "С",
+  "-": "Т", "..-": "У", "..-.": "Ф", "....": "Х", "-.-.": "Ц", "---.": "Ч", "----": "Ш", "--.-": "Щ",
+  "-.--": "Ы", "-..-": "Ь", ".--.-.": "Ъ", "..-..": "Э", "..--": "Ю", ".-.-": "Я",
+};
+
+/** Какой азбукой пользоваться: "ru" (по умолчанию) или "en". */
+function morseTable(alphabet?: string) {
+  return (alphabet ?? "ru").trim().toLowerCase() === "en" ? MORSE_LAT : MORSE_RU;
+}
+
 function Morse({ lock, ctl }: Inner) {
+  const MORSE = morseTable(lock.alphabet);
   const [cur, setCur] = useState("");
   const [letters, setLetters] = useState("");
   const commit = () => {
@@ -169,8 +182,8 @@ function Morse({ lock, ctl }: Inner) {
         <span className="morse-cur">{cur.split("").map((c) => (c === "." ? ui.morseDot : ui.morseDash)).join(" ")}</span>
       </div>
       <div className="flex gap-3">
-        <button type="button" disabled={ctl.disabled || cur.length >= 4} className="morse-key" onClick={() => setCur(cur + ".")}>{ui.morseDot}</button>
-        <button type="button" disabled={ctl.disabled || cur.length >= 4} className="morse-key" onClick={() => setCur(cur + "-")}>{ui.morseDash}</button>
+        <button type="button" disabled={ctl.disabled || cur.length >= 6} className="morse-key" onClick={() => setCur(cur + ".")}>{ui.morseDot}</button>
+        <button type="button" disabled={ctl.disabled || cur.length >= 6} className="morse-key" onClick={() => setCur(cur + "-")}>{ui.morseDash}</button>
         <button type="button" disabled={ctl.disabled} className="morse-key morse-key-wide" onClick={commit}>{ui.morseGap}</button>
         <button type="button" disabled={ctl.disabled} className="morse-key" onClick={back}>{ui.backspaceButton}</button>
       </div>
@@ -180,7 +193,7 @@ function Morse({ lock, ctl }: Inner) {
         disabled={ctl.disabled}
         onClick={() => {
           const final = commit();
-          const ok = final === String(lock.answer).toUpperCase();
+          const ok = norm(final) === norm(String(lock.answer));
           ctl.attempt(ok);
           if (!ok) window.setTimeout(() => { setLetters(""); setCur(""); }, 700);
         }}
@@ -517,7 +530,7 @@ function Pattern({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Wrapper ───────────────────────── */
 
-const registry: Record<LockConfig["type"], (p: Inner) => React.ReactNode> = {
+const registry: Record<LockConfig["type"], React.ComponentType<Inner>> = {
   dials: (p) => <Dials {...p} />,
   letters: (p) => <Letters {...p} />,
   sequence: (p) => <Sequence {...p} />,
@@ -552,6 +565,7 @@ export default function LockView({ tea, solved, onSolved }: { tea: Tea; solved: 
   };
 
   const ctl: Ctl = { attempt, disabled: status === "ok" };
+  const LockBody = registry[lock.type] ?? registry.text;
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
@@ -560,7 +574,11 @@ export default function LockView({ tea, solved, onSolved }: { tea: Tea; solved: 
         <h3 className="font-display text-2xl leading-tight">{lock.title}</h3>
         <p className="mt-2 text-[15px] leading-relaxed opacity-85 max-w-[380px]">{lock.prompt}</p>
       </div>
-      {!solved && <div className="w-full flex justify-center">{registry[lock.type]({ lock, ctl })}</div>}
+      {!solved && (
+        <div className="w-full flex justify-center">
+          <LockBody lock={lock} ctl={ctl} />
+        </div>
+      )}
       <p className={`h-6 text-sm tracking-wide ${status === "wrong" ? "text-red-300" : "text-emerald-300"}`}>
         {status === "wrong" ? ui.lockWrong : status === "ok" ? ui.lockOpened : "\u00a0"}
       </p>
