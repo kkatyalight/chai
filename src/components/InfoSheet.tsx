@@ -8,9 +8,9 @@ const label = (id: string) => tags.find((t) => t.id === id)?.label ?? id;
 
 function TeaPicture({ tea }: { tea: Tea }) {
   const [a, b, c, k] = tea.design.palette;
-  if (tea.image) {
+  if (tea.design.image) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={tea.image} alt={tea.name} className="w-full h-full object-cover" />;
+    return <img src={tea.design.image} alt={tea.name} className="w-full h-full object-cover" />;
   }
   return (
     <svg viewBox="0 0 320 180" className="w-full h-full" role="img" aria-label={tea.name} preserveAspectRatio="xMidYMid slice">
@@ -33,35 +33,8 @@ function TeaPicture({ tea }: { tea: Tea }) {
   );
 }
 
-function HitRing({ pct }: { pct: number }) {
-  const r = 38;
-  const circ = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 100 100" width="104" height="104" aria-label={`${pct}%`}>
-      <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="9" />
-      <circle
-        cx="50"
-        cy="50"
-        r={r}
-        fill="none"
-        stroke="#3f7d4a"
-        strokeWidth="9"
-        strokeLinecap="round"
-        strokeDasharray={circ}
-        strokeDashoffset={circ * (1 - pct / 100)}
-        transform="rotate(-90 50 50)"
-        style={{ transition: "stroke-dashoffset 1.2s ease .3s" }}
-      />
-      <text x="50" y="58" textAnchor="middle" fontSize="24" fontWeight="700" fill="currentColor" className="font-display">{pct}%</text>
-    </svg>
-  );
-}
-
 export default function InfoSheet({ tea, progress }: { tea: Tea; progress?: TeaProgress }) {
   const picks = progress?.picks ?? [];
-  const hits = picks.filter((p) => tea.tags.includes(p)).length;
-  const pct = progress?.hit ?? Math.round((hits / tea.tags.length) * 100);
-  const tier = [...content.ui.resultTiers].reverse().find((t) => pct >= t.min);
 
   return (
     <div className="flex flex-col gap-5">
@@ -76,37 +49,25 @@ export default function InfoSheet({ tea, progress }: { tea: Tea; progress?: TeaP
       </div>
 
       <section className="result-card">
-        <div className="flex items-center gap-4">
-          <HitRing pct={pct} />
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.25em] opacity-60">{ui.hitLabel}</div>
-            <div className="font-display text-lg">
-              {ui.hitDetail.replace("{n}", String(hits)).replace("{total}", String(tea.tags.length))}
-            </div>
-            {tier && <p className="text-sm opacity-75 mt-1 leading-snug">{tier.text}</p>}
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-3">
+        <div className="mt-1 grid gap-3">
           <div>
             <div className="text-[11px] uppercase tracking-[0.25em] opacity-60 mb-1.5">{ui.realTagsLabel}</div>
             <div className="flex flex-wrap gap-1.5">
               {tea.tags.map((t) => (
-                <span key={t} className={`tag-chip ${picks.includes(t) ? "tag-hit" : "tag-real"}`}>
-                  {picks.includes(t) ? "✓ " : ""}
-                  {label(t)}
-                </span>
+                <span key={t} className="tag-chip">{label(t)}</span>
               ))}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.25em] opacity-60 mb-1.5">{ui.yourTagsLabel}</div>
-            <div className="flex flex-wrap gap-1.5">
-              {picks.map((t) => (
-                <span key={t} className={`tag-chip ${tea.tags.includes(t) ? "tag-hit" : "tag-miss"}`}>{label(t)}</span>
-              ))}
+          {picks.length > 0 && (
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.25em] opacity-60 mb-1.5">{ui.yourTagsLabel}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {picks.map((t) => (
+                  <span key={t} className="tag-chip tag-chip-on">{label(t)}</span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
           <div className="flex items-center gap-2 text-sm">
             <span className="uppercase tracking-[0.25em] text-[11px] opacity-60">{ui.yourRatingLabel}</span>
             <span className="font-display text-xl">{progress?.rating ?? "—"}</span>
@@ -132,9 +93,16 @@ export default function InfoSheet({ tea, progress }: { tea: Tea; progress?: TeaP
         <p className="leading-relaxed text-[15px] italic">{tea.legend}</p>
       </section>
 
-      <a href={tea.shopUrl} target="_blank" rel="noopener noreferrer" className="btn-seal self-center">
-        {ui.shopLabel} →
-      </a>
+      <section>
+        <h3 className="font-display text-xl mb-1">{ui.fullDescriptionLabel}</h3>
+        <p className="leading-relaxed text-[15px]">{tea.fullDescription}</p>
+      </section>
+
+      {tea.shopUrl && (
+        <a href={tea.shopUrl} target="_blank" rel="noopener noreferrer" className="btn-seal self-center">
+          {ui.shopLabel} →
+        </a>
+      )}
     </div>
   );
 }

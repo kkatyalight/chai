@@ -4,7 +4,7 @@ import { useState } from "react";
 import { content, fmt, type Tea } from "@/lib/types";
 import type { TeaProgress } from "@/lib/progress";
 
-const { ui, tags, tagGroups, meta } = content;
+const { ui, tags, tagGroups } = content;
 
 type Props = {
   tea: Tea;
@@ -16,18 +16,13 @@ export default function RatingSheet({ tea, progress, onSubmit }: Props) {
   const locked = !!progress?.done;
   const [rating, setRating] = useState<number | null>(progress?.rating ?? null);
   const [picks, setPicks] = useState<string[]>(progress?.picks ?? []);
-  const limit = meta.tagLimit;
 
   const toggle = (id: string) => {
     if (locked) return;
-    setPicks((cur) => {
-      if (cur.includes(id)) return cur.filter((x) => x !== id);
-      if (cur.length >= limit) return cur;
-      return [...cur, id];
-    });
+    setPicks((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   };
 
-  const ready = rating !== null && picks.length === limit && !locked;
+  const ready = rating !== null && !locked;
 
   return (
     <div className="flex flex-col gap-6">
@@ -87,11 +82,11 @@ export default function RatingSheet({ tea, progress, onSubmit }: Props) {
       <section>
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="font-display text-xl">{ui.tagsLabel}</h3>
-          <span className={`text-xs uppercase tracking-widest ${picks.length === limit ? "text-emerald-700 font-semibold" : "opacity-60"}`}>
-            {fmt(ui.tagsCounter, { n: picks.length, limit })}
+          <span className="text-xs uppercase tracking-widest opacity-60">
+            {fmt(ui.tagsCounter, { n: picks.length })}
           </span>
         </div>
-        <p className="text-sm opacity-70 mt-1">{fmt(ui.tagsHint, { limit })}</p>
+        <p className="text-sm opacity-70 mt-1">{ui.tagsHint}</p>
         <div className="mt-4 flex flex-col gap-4">
           {tagGroups.map((g) => (
             <div key={g.id}>
@@ -105,7 +100,7 @@ export default function RatingSheet({ tea, progress, onSubmit }: Props) {
                       <button
                         key={t.id}
                         type="button"
-                        disabled={locked || (!on && picks.length >= limit)}
+                        disabled={locked}
                         onClick={() => toggle(t.id)}
                         className={`tag-chip ${on ? "tag-chip-on" : ""}`}
                         aria-pressed={on}

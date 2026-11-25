@@ -1,7 +1,22 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { content, type LockConfig, type Tea } from "@/lib/types";
+import {
+  content,
+  type LockConfig,
+  type LockDials,
+  type LockFields,
+  type LockGrid,
+  type LockKeypad,
+  type LockLetters,
+  type LockMorse,
+  type LockPattern,
+  type LockSafe,
+  type LockSequence,
+  type LockSliders,
+  type LockText,
+  type Tea,
+} from "@/lib/types";
 
 const ui = content.ui;
 
@@ -9,7 +24,7 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/ё/g, "е").replace(
 const same = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 type Ctl = { attempt: (ok: boolean) => void; disabled: boolean };
-type Inner = { lock: LockConfig; ctl: Ctl };
+type Inner<T extends LockConfig = LockConfig> = { lock: T; ctl: Ctl };
 
 /* ───────────────────────── Padlock ───────────────────────── */
 
@@ -52,7 +67,7 @@ function Wheel({ label, onUp, onDown, disabled }: { label: string; onUp: () => v
   );
 }
 
-function Dials({ lock, ctl }: Inner) {
+function Dials({ lock, ctl }: Inner<LockDials>) {
   const n = lock.count ?? 4;
   const [v, setV] = useState<number[]>(Array(n).fill(0));
   const bump = (i: number, d: number) => setV((cur) => cur.map((x, j) => (j === i ? (x + d + 10) % 10 : x)));
@@ -70,7 +85,7 @@ function Dials({ lock, ctl }: Inner) {
   );
 }
 
-function Letters({ lock, ctl }: Inner) {
+function Letters({ lock, ctl }: Inner<LockLetters>) {
   const n = lock.count ?? 5;
   const abc = lock.alphabet ?? "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
   const [v, setV] = useState<number[]>(Array(n).fill(0));
@@ -91,7 +106,7 @@ function Letters({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Sequence ───────────────────────── */
 
-function Sequence({ lock, ctl }: Inner) {
+function Sequence({ lock, ctl }: Inner<LockSequence>) {
   const pool = lock.pool ?? [];
   const len = lock.length ?? 4;
   const [picked, setPicked] = useState<string[]>([]);
@@ -148,7 +163,7 @@ const MORSE: Record<string, string> = {
   "...": "S", "-": "T", "..-": "U", "...-": "V", ".--": "W", "-..-": "X", "-.--": "Y", "--..": "Z",
 };
 
-function Morse({ lock, ctl }: Inner) {
+function Morse({ lock, ctl }: Inner<LockMorse>) {
   const [cur, setCur] = useState("");
   const [letters, setLetters] = useState("");
   const commit = () => {
@@ -193,7 +208,7 @@ function Morse({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Grid ───────────────────────── */
 
-function Grid({ lock, ctl }: Inner) {
+function Grid({ lock, ctl }: Inner<LockGrid>) {
   const size = lock.size ?? 3;
   const [on, setOn] = useState<number[]>([]);
   const toggle = (i: number) => setOn((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]));
@@ -218,7 +233,7 @@ function Grid({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Text / cipher ───────────────────────── */
 
-function TextLock({ lock, ctl }: Inner) {
+function TextLock({ lock, ctl }: Inner<LockText>) {
   const [v, setV] = useState("");
   const answers = ((lock.answer as string[]) ?? []).map(norm);
   const submit = () => ctl.attempt(answers.includes(norm(v)));
@@ -254,7 +269,7 @@ function TextLock({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Keypad ───────────────────────── */
 
-function Keypad({ lock, ctl }: Inner) {
+function Keypad({ lock, ctl }: Inner<LockKeypad>) {
   const answer = String(lock.answer ?? "");
   const [v, setV] = useState("");
   const press = (d: string) => {
@@ -288,7 +303,7 @@ function Keypad({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Fields (coordinates) ───────────────────────── */
 
-function Fields({ lock, ctl }: Inner) {
+function Fields({ lock, ctl }: Inner<LockFields>) {
   const fields = lock.fields ?? [];
   const [v, setV] = useState<string[]>(fields.map(() => ""));
   return (
@@ -324,7 +339,7 @@ function Fields({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Sliders ───────────────────────── */
 
-function Sliders({ lock, ctl }: Inner) {
+function Sliders({ lock, ctl }: Inner<LockSliders>) {
   const labels = lock.labels ?? [];
   const min = lock.min ?? 0;
   const max = lock.max ?? 9;
@@ -363,7 +378,7 @@ function Sliders({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Safe dial ───────────────────────── */
 
-function Safe({ lock, ctl }: Inner) {
+function Safe({ lock, ctl }: Inner<LockSafe>) {
   const max = lock.max ?? 40;
   const answer = (lock.answer as number[]) ?? [];
   const [val, setVal] = useState(0);
@@ -453,7 +468,7 @@ function Safe({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Pattern ───────────────────────── */
 
-function Pattern({ lock, ctl }: Inner) {
+function Pattern({ lock, ctl }: Inner<LockPattern>) {
   const size = lock.size ?? 3;
   const answer = (lock.answer as number[]) ?? [];
   const [path, setPath] = useState<number[]>([]);
@@ -517,18 +532,18 @@ function Pattern({ lock, ctl }: Inner) {
 
 /* ───────────────────────── Wrapper ───────────────────────── */
 
-const registry: Record<LockConfig["type"], (p: Inner) => React.ReactNode> = {
-  dials: (p) => <Dials {...p} />,
-  letters: (p) => <Letters {...p} />,
-  sequence: (p) => <Sequence {...p} />,
-  morse: (p) => <Morse {...p} />,
-  grid: (p) => <Grid {...p} />,
-  text: (p) => <TextLock {...p} />,
-  keypad: (p) => <Keypad {...p} />,
-  fields: (p) => <Fields {...p} />,
-  sliders: (p) => <Sliders {...p} />,
-  safe: (p) => <Safe {...p} />,
-  pattern: (p) => <Pattern {...p} />,
+const registry: Record<LockConfig["type"], (p: Inner<LockConfig>) => React.ReactNode> = {
+  dials: (p) => <Dials {...(p as Inner<LockDials>)} />,
+  letters: (p) => <Letters {...(p as Inner<LockLetters>)} />,
+  sequence: (p) => <Sequence {...(p as Inner<LockSequence>)} />,
+  morse: (p) => <Morse {...(p as Inner<LockMorse>)} />,
+  grid: (p) => <Grid {...(p as Inner<LockGrid>)} />,
+  text: (p) => <TextLock {...(p as Inner<LockText>)} />,
+  keypad: (p) => <Keypad {...(p as Inner<LockKeypad>)} />,
+  fields: (p) => <Fields {...(p as Inner<LockFields>)} />,
+  sliders: (p) => <Sliders {...(p as Inner<LockSliders>)} />,
+  safe: (p) => <Safe {...(p as Inner<LockSafe>)} />,
+  pattern: (p) => <Pattern {...(p as Inner<LockPattern>)} />,
 };
 
 export default function LockView({ tea, solved, onSolved }: { tea: Tea; solved: boolean; onSolved: () => void }) {
