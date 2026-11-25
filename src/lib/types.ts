@@ -1,45 +1,5 @@
 import raw from "@/data/teas.json";
 
-export type PoolItem = { id: string; glyph?: string; color?: string; label?: string };
-
-// export type LockConfig = {
-//   type:
-//     | "dials"
-//     | "letters"
-//     | "sequence"
-//     | "morse"
-//     | "grid"
-//     | "text"
-//     | "keypad"
-//     | "fields"
-//     | "sliders"
-//     | "safe"
-//     | "pattern";
-//   title: string;
-//   prompt: string;
-//   // dials / letters
-//   count?: number;
-//   alphabet?: string;
-//   // sequence
-//   variant?: "arrows" | "glyph" | "moon" | "color" | "hanzi";
-//   length?: number;
-//   repeat?: boolean;
-//   pool?: PoolItem[];
-//   // text
-//   display?: string;
-//   placeholder?: string;
-//   // fields
-//   fields?: { label: string; suffix?: string; answer: string[] }[];
-//   // sliders
-//   labels?: string[];
-//   min?: number;
-//   max?: number;
-//   // grid / pattern
-//   size?: number;
-//   // answers: string | string[] | number[]
-//   answer?: string | string[] | number[];
-// };
-
 /* ——— Brewing ——— */
 
 export type Brewing = {
@@ -54,7 +14,7 @@ export type Brewing = {
 
 /* ——— Lock configs ——— */
 
-type LockDials = {
+export type LockDials = {
   type: "dials";
   title: string;
   prompt: string;
@@ -62,7 +22,7 @@ type LockDials = {
   answer: string;
 };
 
-type LockLetters = {
+export type LockLetters = {
   type: "letters";
   title: string;
   prompt: string;
@@ -71,7 +31,7 @@ type LockLetters = {
   answer: string;
 };
 
-type LockText = {
+export type LockText = {
   type: "text";
   title: string;
   prompt: string;
@@ -81,14 +41,14 @@ type LockText = {
   answer: string[];
 };
 
-type LockMorse = {
+export type LockMorse = {
   type: "morse";
   title: string;
   prompt: string;
   answer: string;
 };
 
-type LockGrid = {
+export type LockGrid = {
   type: "grid";
   title: string;
   prompt: string;
@@ -96,7 +56,7 @@ type LockGrid = {
   answer: number[];
 };
 
-type LockPattern = {
+export type LockPattern = {
   type: "pattern";
   title: string;
   prompt: string;
@@ -104,7 +64,7 @@ type LockPattern = {
   answer: number[];
 };
 
-type LockSafe = {
+export type LockSafe = {
   type: "safe";
   title: string;
   prompt: string;
@@ -112,7 +72,7 @@ type LockSafe = {
   answer: number[];
 };
 
-type LockSliders = {
+export type LockSliders = {
   type: "sliders";
   title: string;
   prompt: string;
@@ -124,7 +84,7 @@ type LockSliders = {
   answer: number[];
 };
 
-type LockKeypad = {
+export type LockKeypad = {
   type: "keypad";
   title: string;
   prompt: string;
@@ -138,7 +98,7 @@ type SequencePoolItem = {
   color?: string;
 };
 
-type LockSequence = {
+export type LockSequence = {
   type: "sequence";
   variant: "arrows" | "glyph" | "color" | "moon" | "hanzi";
   title: string;
@@ -149,7 +109,7 @@ type LockSequence = {
   answer: string[];
 };
 
-type LockFields = {
+export type LockFields = {
   type: "fields";
   title: string;
   prompt: string;
@@ -184,7 +144,10 @@ export type Tea = {
   tags: string[];
   design: {
     palette: [string, string, string, string];
+    /** путь к картинке чая (public/), основной способ показа */
     image: string;
+    /** запасной рисунок, если нет image; в текущих данных не задан */
+    motif?: string;
   };
   authorNote: string;
   lock: LockConfig;
@@ -196,11 +159,10 @@ export type Tea = {
 };
 
 export type Content = {
-  meta: { title: string; subtitle: string; tagLimit: number; storageKey: string };
+  meta: { title: string; subtitle: string; storageKey: string };
   ui: Record<string, string> & {
     stageNames: string[];
     stageSubtitles: string[];
-    resultTiers: { min: number; text: string }[];
   };
   tagGroups: { id: string; label: string }[];
   tags: { id: string; label: string; group: string }[];

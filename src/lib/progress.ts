@@ -8,7 +8,6 @@ export type TeaProgress = {
   rating?: number;
   picks?: string[];
   done?: boolean;
-  hit?: number;
 };
 export type Progress = Record<string, TeaProgress>;
 

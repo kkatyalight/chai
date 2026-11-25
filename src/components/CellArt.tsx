@@ -250,10 +250,10 @@ type Props = { tea: Tea; state?: "locked" | "open" | "done"; className?: string 
 
 export default function CellArt({ tea, state = "locked", className }: Props) {
   const uid = useId().replace(/:/g, "");
-  const { shape, motif, palette, image } = tea.design;
-  const d = content.shapes[shape] ?? content.shapes.circle;
+  const { motif, palette, image } = tea.design;
+  const d = content.shapes[tea.shape] ?? content.shapes.circle;
   const [a, b, c, k] = palette;
-  const Motif = motifs[motif];
+  const Motif = motif ? motifs[motif] : undefined;
 
 if (image) {
   return (
