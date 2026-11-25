@@ -347,11 +347,11 @@ function Sliders({ lock, ctl }: Inner) {
             disabled={ctl.disabled}
             onChange={(e) => setV(v.map((x, j) => (j === i ? Number(e.target.value) : x)))}
           />
-          <span className="flex justify-between text-[10px] opacity-60 px-1">
+          {/* <span className="flex justify-between text-[10px] opacity-60 px-1">
             {Array.from({ length: max - min + 1 }).map((_, k) => (
               <span key={k}>{min + k}</span>
             ))}
-          </span>
+          </span> */}
         </label>
       ))}
       <button type="button" className="btn-brass" disabled={ctl.disabled} onClick={() => ctl.attempt(same(v, (lock.answer as number[]) ?? []))}>
@@ -503,7 +503,7 @@ function Pattern({ lock, ctl }: Inner) {
           const { x, y } = pos(i);
           const on = path.includes(i);
           return (
-            <g key={i}>
+            <g key={i} width={i}>
               <circle cx={x} cy={y} r={on ? 10 : 7} fill={on ? "#ffd36e" : "#cfe3c4"} opacity={on ? 1 : 0.7} />
               <circle cx={x} cy={y} r="22" fill="transparent" data-idx={i} />
             </g>
