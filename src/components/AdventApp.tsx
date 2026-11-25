@@ -39,7 +39,7 @@ export default function AdventApp() {
           const isOpen = selected === t.id;
           return (
             <li key={t.id} className="cell-slot" style={{ marginTop: (i % 4) % 2 === 1 ? 26 : 0 }}>
-              <span className="twine" aria-hidden />
+              
               <div className="cell-box">
                 {!isOpen && (
                   <motion.button
@@ -55,7 +55,6 @@ export default function AdventApp() {
                     </span>
                   </motion.button>
                 )}
-                <span className="cell-num">{t.number}</span>
                 <LockBadge stage={stage} />
               </div>
             </li>

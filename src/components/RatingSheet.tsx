@@ -31,6 +31,38 @@ export default function RatingSheet({ tea, progress, onSubmit }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
+     <section>
+  <div className="flex items-baseline justify-between">
+    <h3 className="font-display text-xl">{ui.tempInfo}</h3>
+    <span className="text-xs uppercase tracking-widest opacity-60">{ui.tempHint}</span>
+  </div>
+
+  <div className="mt-3 flex flex-wrap gap-1.5">
+    {[
+      {label: "Температура",  value: tea.brewing.temperature },
+      { label: "Пропорция",    value: tea.brewing.ratio },
+      {label: "Посуда",        value: tea.brewing.vessel },
+      {label: "Время",         value: tea.brewing.steepTime },
+      { label: "Проливы",       value: tea.brewing.steeps },
+      ...(tea.brewing.rinse
+        ? [{ label: "Промывка", value: "Первую заливку слить" }]
+        : []),
+      ...(tea.brewing.notes
+        ? [{  label: "Заметка",  value: tea.brewing.notes }]
+        : []),
+    ].map((row) => (
+      <div
+        key={row.label}
+        className="flex w-full items-start gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm"
+      >
+        <div>
+          <span className="font-medium opacity-70">{row.label}: </span>
+          <span>{row.value}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
       <section>
         <div className="flex items-baseline justify-between">
           <h3 className="font-display text-xl">{ui.ratingLabel}</h3>

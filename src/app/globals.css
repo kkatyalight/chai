@@ -112,26 +112,7 @@ button:disabled {
   justify-content: center;
   padding-top: 30px;
 }
-.twine {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 2px;
-  height: 40px;
-  background: repeating-linear-gradient(180deg, #c9a46a 0 4px, #8a6a3a 4px 8px);
-  transform: translateX(-50%);
-}
-.twine::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  left: -7px;
-  width: 16px;
-  height: 9px;
-  border-radius: 100% 0 100% 0;
-  background: #5d9a4e;
-  transform: rotate(-20deg);
-}
+
 .cell-box {
   position: relative;
   width: 100%;

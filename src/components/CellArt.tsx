@@ -255,10 +255,17 @@ export default function CellArt({ tea, state = "locked", className }: Props) {
   const [a, b, c, k] = palette;
   const Motif = motifs[motif];
 
-  if (image) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={image} alt={tea.name} className={className} style={{ objectFit: "contain", width: "100%", height: "100%" }} draggable={false} />;
-  }
+if (image) {
+  return (
+    <img 
+      src={image} 
+      alt={tea.name} 
+      className={className} 
+      style={{ objectFit: "contain", width: "100%", height: "100%" }} 
+      draggable={false} 
+    />
+  );
+}
 
   return (
     <svg viewBox="0 0 200 240" className={className} style={{ width: "100%", height: "100%", overflow: "visible" }} role="img" aria-label={tea.name}>

@@ -59,10 +59,10 @@ export default function TeaModal({ tea, progress, onClose }: Props) {
           animate={{ opacity: 1, x: 0, rotate: 0 }}
           exit={{ opacity: 0, x: -50 }}
           transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.1 }}
-          className={`panel panel-s${view} pointer-events-auto order-2 md:order-1 w-full md:w-[min(540px,46vw)] max-h-[62vh] md:max-h-[88vh] flex flex-col`}
+          className={`panel panel-s${view} pointer-events-auto order-2 md:order-1 w-full md:w-[min(560px,46vw)] max-h-[62vh] md:max-h-[88vh] flex flex-col`}
         >
           <div className="panel-head">
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               {[0, 1, 2].map((i) => {
                 const enabled = i <= reached;
                 return (
@@ -79,13 +79,13 @@ export default function TeaModal({ tea, progress, onClose }: Props) {
                   </button>
                 );
               })}
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="tea-no">№ {tea.number}</span>
+            </div> */}
+            {/* <div className="mt-3 flex flex-wrap items-center gap-1.5">
+               <span className="tea-no">№ {tea.number}</span> 
               {tea.vibe.map((v) => (
                 <span key={v} className="vibe-chip">{v}</span>
               ))}
-            </div>
+            </div> */}
           </div>
 
           <div className="panel-body">
