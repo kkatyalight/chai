@@ -34,13 +34,7 @@ export default function TeaModal({ tea, progress, onClose }: Props) {
   };
 
   const submit = (rating: number, picks: string[]) => {
-    const hits = picks.filter((p) => tea.tags.includes(p)).length;
-    updateTea(tea.id, {
-      rating,
-      picks,
-      done: true,
-      hit: Math.round((hits / tea.tags.length) * 100),
-    });
+    updateTea(tea.id, { rating, picks, done: true });
     setView(2);
   };
 
