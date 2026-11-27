@@ -343,7 +343,16 @@ function Sliders({ lock, ctl }: Inner<LockSliders>) {
   const labels = lock.labels ?? [];
   const min = lock.min ?? 0;
   const max = lock.max ?? 9;
+  const step = lock.step ?? 1;
+  const tol = lock.tolerance ?? 0;
+  const answer = lock.answer ?? [];
   const [v, setV] = useState<number[]>(labels.map(() => min));
+
+  const check = () =>
+    ctl.attempt(
+      v.length === answer.length &&
+        answer.every((a, i) => Math.abs(v[i] - a) <= tol)
+    );
   return (
     <div className="flex flex-col items-center gap-5 w-full max-w-[320px]">
       {labels.map((l, i) => (
@@ -357,8 +366,9 @@ function Sliders({ lock, ctl }: Inner<LockSliders>) {
             className="leaf-range"
             min={min}
             max={max}
-            step={1}
+             step={step}
             value={v[i]}
+            onClick={check}
             disabled={ctl.disabled}
             onChange={(e) => setV(v.map((x, j) => (j === i ? Number(e.target.value) : x)))}
           />

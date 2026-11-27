@@ -8,10 +8,7 @@ const label = (id: string) => tags.find((t) => t.id === id)?.label ?? id;
 
 function TeaPicture({ tea }: { tea: Tea }) {
   const [a, b, c, k] = tea.design.palette;
-  if (tea.design.image) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={tea.design.image} alt={tea.name} className="w-full h-full object-cover" />;
-  }
+
   return (
     <svg viewBox="0 0 320 180" className="w-full h-full" role="img" aria-label={tea.name} preserveAspectRatio="xMidYMid slice">
       <defs>
