@@ -542,19 +542,32 @@ function Pattern({ lock, ctl }: Inner<LockPattern>) {
 
 /* ───────────────────────── Wrapper ───────────────────────── */
 
-const registry: Record<LockConfig["type"], (p: Inner<LockConfig>) => React.ReactNode> = {
-  dials: (p) => <Dials {...(p as Inner<LockDials>)} />,
-  letters: (p) => <Letters {...(p as Inner<LockLetters>)} />,
-  sequence: (p) => <Sequence {...(p as Inner<LockSequence>)} />,
-  morse: (p) => <Morse {...(p as Inner<LockMorse>)} />,
-  grid: (p) => <Grid {...(p as Inner<LockGrid>)} />,
-  text: (p) => <TextLock {...(p as Inner<LockText>)} />,
-  keypad: (p) => <Keypad {...(p as Inner<LockKeypad>)} />,
-  fields: (p) => <Fields {...(p as Inner<LockFields>)} />,
-  sliders: (p) => <Sliders {...(p as Inner<LockSliders>)} />,
-  safe: (p) => <Safe {...(p as Inner<LockSafe>)} />,
-  pattern: (p) => <Pattern {...(p as Inner<LockPattern>)} />,
-};
+function LockBody({ lock, ctl }: { lock: LockConfig; ctl: Ctl }) {
+  switch (lock.type) {
+    case "dials":
+      return <Dials lock={lock} ctl={ctl} />;
+    case "letters":
+      return <Letters lock={lock} ctl={ctl} />;
+    case "sequence":
+      return <Sequence lock={lock} ctl={ctl} />;
+    case "morse":
+      return <Morse lock={lock} ctl={ctl} />;
+    case "grid":
+      return <Grid lock={lock} ctl={ctl} />;
+    case "text":
+      return <TextLock lock={lock} ctl={ctl} />;
+    case "keypad":
+      return <Keypad lock={lock} ctl={ctl} />;
+    case "fields":
+      return <Fields lock={lock} ctl={ctl} />;
+    case "sliders":
+      return <Sliders lock={lock} ctl={ctl} />;
+    case "safe":
+      return <Safe lock={lock} ctl={ctl} />;
+    case "pattern":
+      return <Pattern lock={lock} ctl={ctl} />;
+  }
+}
 
 export default function LockView({ tea, solved, onSolved }: { tea: Tea; solved: boolean; onSolved: () => void }) {
   const lock = tea.lock;
@@ -585,7 +598,11 @@ export default function LockView({ tea, solved, onSolved }: { tea: Tea; solved: 
         <h3 className="font-display text-2xl leading-tight">{lock.title}</h3>
         <p className="mt-2 text-[15px] leading-relaxed opacity-85 max-w-[380px]">{lock.prompt}</p>
       </div>
-      {!solved && <div className="w-full flex justify-center">{registry[lock.type]({ lock, ctl })}</div>}
+      {!solved && (
+        <div className="w-full flex justify-center">
+          <LockBody lock={lock} ctl={ctl} />
+        </div>
+      )}
       <p className={`h-6 text-sm tracking-wide ${status === "wrong" ? "text-red-300" : "text-emerald-300"}`}>
         {status === "wrong" ? ui.lockWrong : status === "ok" ? ui.lockOpened : "\u00a0"}
       </p>
