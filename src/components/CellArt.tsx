@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { content, type Tea } from "@/lib/types";
+import { asset } from "@/lib/asset";
 
 type MotifProps = { a: string; b: string; c: string; k: string; uid: string };
 
@@ -258,7 +259,7 @@ export default function CellArt({ tea, state = "locked", className }: Props) {
 if (image) {
   return (
     <img 
-      src={image} 
+      src={asset(image)} 
       alt={tea.name} 
       className={className} 
       style={{ objectFit: "contain", width: "100%", height: "100%" }} 
